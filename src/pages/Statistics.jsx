@@ -778,7 +778,7 @@ export default function Statistics() {
                                 <div className="text-sm text-slate-500">{text.noData}</div>
                             ) : (
                                 <div className="h-97.5 w-full">
-                                    <ResponsiveContainer width="100%" height="100%">
+                                    <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 640, height: 390 }}>
                                         <LineChart
                                             data={chartData}
                                             margin={{ top: 20, right: 28, left: 8, bottom: 28 }}

@@ -287,7 +287,7 @@ export function StatisticsPdfDocument({
               boxSizing: "border-box",
             }}
           >
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 700, height: 360 }}>
               <LineChart
                 data={chartData}
                 margin={{ top: 12, right: 18, left: 6, bottom: 18 }}
