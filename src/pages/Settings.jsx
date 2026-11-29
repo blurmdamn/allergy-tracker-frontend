@@ -12,6 +12,7 @@ import { clearAuth, deviceTimezone, logout, meRequest, saveAuth } from "../lib/a
 import { getLanguage, LANGUAGES, setLanguage, t, tf } from "../lib/i18n";
 import { isIOS, isStandalone } from "../lib/push";
 import { getInstallPrompt, onInstallPromptChange } from "../lib/install";
+import LegalLinks from "../components/LegalLinks";
 
 function Section({ title, icon, children }) {
   return (
@@ -314,6 +315,8 @@ export default function Settings() {
         </div>
         <div className="space-y-5">{me && <AccountSection me={me} onUpdated={load} language={language} />}</div>
       </div>
+
+      <LegalLinks />
 
       <button
         type="button"
