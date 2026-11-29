@@ -1,16 +1,42 @@
-# React + Vite
+# allergy-tracker-frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite + Tailwind CSS 4. Дневник аллергии: ежедневный чекап, лекарства с напоминаниями,
+АСИТ, календарь, отчёт для врача. Работает как приложение на телефоне (PWA).
 
-Currently, two official plugins are available:
+## Запуск
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+cp .env.example .env.local   # адрес бэкенда, если не http://127.0.0.1:8000/api/v1
+npm run dev
+```
 
-## React Compiler
+Сборка: `npm run build` (результат в `dist/`), проверка кода: `npm run lint`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Устройство
 
-## Expanding the ESLint configuration
+- `src/App.jsx` — маршруты; страницы, кроме входа и «Сегодня», грузятся по требованию.
+- `src/index.css` — две темы. Классы Tailwind `slate-*`, `emerald-*`, `white` переопределены
+  через CSS-переменные: в светлой теме это кремовый фон и синий акцент, в тёмной — тёмно-синий
+  фон и лаймовый акцент. Тема переключается в шапке или в «Настройках» (авто / светлая / тёмная).
+- `src/components/layout` — на компьютере боковое меню, на телефоне нижнее меню и «Ещё».
+- `src/pages/Today.jsx` — главная, `src/pages/Checkup.jsx` — пошаговый чекап.
+- `src/lib/i18n.js` + `src/lib/i18n-app.js` — тексты на русском, английском и казахском.
+- `src/lib/api.js` — запросы к API; access-токен обновляется автоматически.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Уведомления и установка (PWA)
+
+- `public/manifest.webmanifest`, иконки в `public/icons/`.
+- `public/sw.js` — service worker: показывает push-напоминания, кнопки «Принял(а)» и
+  «Через 1 час» работают прямо из уведомления.
+- Включаются в «Напоминания» → «Уведомления на этом устройстве». Нужно, чтобы на бэкенде
+  были заданы `VAPID_*` ключи, а сайт открывался по HTTPS (или на `localhost`).
+- На iPhone push работает только после «Поделиться» → «На экран Домой» (iOS 16.4+).
+
+## Вход через Telegram и Google
+
+Кнопки появляются сами, когда бэкенд настроен (`GET /auth/providers`):
+- Telegram: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` на бэкенде и домен сайта, указанный
+  боту в @BotFather (`/setdomain`). На `localhost` виджет Telegram не работает.
+- Google: `GOOGLE_CLIENT_ID` на бэкенде; в Google Cloud Console в «Authorized JavaScript origins»
+  должен быть адрес сайта.

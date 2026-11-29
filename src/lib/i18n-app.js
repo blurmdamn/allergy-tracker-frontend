@@ -28,7 +28,7 @@ export const APP_TRANSLATIONS = {
     },
     theme: {
       title: "Тема",
-      system: "Как в системе",
+      system: "Авто",
       light: "Светлая",
       dark: "Тёмная",
     },
@@ -271,7 +271,7 @@ export const APP_TRANSLATIONS = {
     },
     theme: {
       title: "Theme",
-      system: "System",
+      system: "Auto",
       light: "Light",
       dark: "Dark",
     },
@@ -514,7 +514,7 @@ export const APP_TRANSLATIONS = {
     },
     theme: {
       title: "Тақырып",
-      system: "Жүйедегідей",
+      system: "Авто",
       light: "Ашық",
       dark: "Қараңғы",
     },
