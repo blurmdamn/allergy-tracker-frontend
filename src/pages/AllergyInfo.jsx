@@ -65,7 +65,7 @@ export default function AllergyInfo() {
 
   return (
     <div className="space-y-6">
-      <div className="overflow-hidden rounded-3xl border border-emerald-100 bg-linear-to-br from-emerald-50 via-white to-slate-50 shadow-sm">
+      <div className="overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white shadow-sm">
         <div className="grid gap-8 p-6 sm:p-8 xl:grid-cols-[1.25fr_0.75fr] xl:p-10">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-emerald-600">

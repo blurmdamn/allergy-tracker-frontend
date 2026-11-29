@@ -1,41 +1,34 @@
-import React from "react";
-import { Outlet } from "react-router-dom";
+import { Suspense } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import BottomNav from "./BottomNav";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
-import { clearAuth, getRole } from "../../lib/auth";
-import { getLanguage, t } from "../../lib/i18n";
 
-function logout() {
-  clearAuth();
-  window.location.href = "/login";
-}
-
-export default function AppLayout() {
-  const role = getRole();
-  const language = getLanguage();
-  const [sidebarOpen, setSidebarOpen] = React.useState(false);
-
-  const subtitle =
-    role === "patient"
-      ? t("layout.patientPanel", language)
-      : t("layout.workspace", language);
+export default function AppLayout({ pageFallback = null }) {
+  const location = useLocation();
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <Header
-        title="Allergy Tracker"
-        subtitle={subtitle}
-        onLogout={logout}
-        onMenuClick={() => setSidebarOpen(true)}
-      />
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2"
+      >
+        Skip to content
+      </a>
+      <Header />
 
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-4 px-3 py-4 sm:gap-5 sm:px-4 sm:py-5 lg:grid-cols-[16rem_1fr] lg:gap-6 lg:px-6 lg:py-6">
-        <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 pb-28 pt-4 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:px-6 lg:pb-10 lg:pt-6">
+        <Sidebar />
 
-        <main className="min-w-0 space-y-6">
-          <Outlet />
+        <main id="main" key={location.pathname} className="min-w-0 animate-rise space-y-6">
+          {/* меню остаётся на месте, пока грузится страница */}
+          <Suspense fallback={pageFallback}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
+
+      <BottomNav />
     </div>
   );
 }

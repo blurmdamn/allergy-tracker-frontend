@@ -449,17 +449,17 @@ function ChartModeButton({ active, children, onClick }) {
                     ? [
                         "text-white",
                         "border border-emerald-300/70",
-                        "bg-[linear-gradient(135deg,rgba(16,185,129,0.96),rgba(5,150,105,0.86))]",
-                        "shadow-[0_14px_34px_rgba(16,185,129,0.26),inset_0_1px_0_rgba(255,255,255,0.35)]",
+                        "bg-emerald-600",
+                        "shadow-sm",
                         "scale-[1.01]",
                     ].join(" ")
                     : [
                         "text-slate-700",
                         "border border-white/70",
-                        "bg-[linear-gradient(135deg,rgba(255,255,255,0.78),rgba(241,245,249,0.58))]",
-                        "shadow-[0_8px_24px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.85)]",
+                        "bg-white",
+                        "shadow-sm",
                         "hover:border-emerald-200/90",
-                        "hover:bg-[linear-gradient(135deg,rgba(255,255,255,0.94),rgba(236,253,245,0.72))]",
+                        "hover:bg-emerald-50",
                         "hover:text-emerald-700",
                     ].join(" "),
             ].join(" ")}
@@ -579,13 +579,9 @@ export default function Statistics() {
 
     return (
         <div className="space-y-6">
-            <div className="overflow-hidden rounded-3xl border border-emerald-100 bg-linear-to-br from-emerald-50 via-white to-slate-50 p-6 shadow-sm sm:p-8">
+            <div className="overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white p-6 shadow-sm sm:p-8">
                 <div>
-                    <p className="text-sm font-semibold uppercase tracking-wide text-emerald-600">
-                        Allergy Tracker
-                    </p>
-
-                    <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                    <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
                         {text.title}
                     </h1>
 
@@ -642,9 +638,9 @@ export default function Statistics() {
                                     "transition-all duration-200",
                                     "backdrop-blur-xl",
                                     "border border-emerald-300/70",
-                                    "bg-[linear-gradient(135deg,rgba(16,185,129,0.96),rgba(5,150,105,0.86))]",
-                                    "shadow-[0_14px_34px_rgba(16,185,129,0.24),inset_0_1px_0_rgba(255,255,255,0.35)]",
-                                    "hover:scale-[1.01] hover:shadow-[0_18px_40px_rgba(16,185,129,0.28),inset_0_1px_0_rgba(255,255,255,0.4)]",
+                                    "bg-emerald-600",
+                                    "shadow-sm",
+                                    "hover:scale-[1.01] ",
                                     "active:scale-[0.99]",
                                     "focus:outline-none focus:ring-2 focus:ring-emerald-500/20",
                                     "disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100",
@@ -743,7 +739,7 @@ export default function Statistics() {
                                     </p>
                                 </div>
 
-                                <div className="w-full rounded-[28px] border border-white/70 bg-[linear-gradient(135deg,rgba(255,255,255,0.72),rgba(240,253,250,0.52))] p-3 shadow-[0_16px_42px_rgba(15,23,42,0.07)] backdrop-blur-xl xl:max-w-155">
+                                <div className="w-full rounded-[28px] border border-white/70 bg-white p-3 shadow-sm backdrop-blur-xl xl:max-w-155">
                                     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                                         <ChartModeButton
                                             active={chartMode === "all"}
@@ -787,11 +783,11 @@ export default function Statistics() {
                                             data={chartData}
                                             margin={{ top: 20, right: 28, left: 8, bottom: 28 }}
                                         >
-                                            <CartesianGrid strokeDasharray="4 4" stroke="#CBD5E1" />
+                                            <CartesianGrid strokeDasharray="4 4" stroke="var(--c-slate-200)" />
 
                                             <XAxis
                                                 dataKey="date"
-                                                tick={{ fontSize: 12, fill: "#64748B" }}
+                                                tick={{ fontSize: 12, fill: "var(--c-slate-500)" }}
                                                 tickFormatter={(value) =>
                                                     formatChartDate(value, language)
                                                 }
@@ -800,18 +796,18 @@ export default function Statistics() {
                                                     value: text.xAxis,
                                                     position: "insideBottom",
                                                     offset: -14,
-                                                    style: { fill: "#475569", fontSize: 12 },
+                                                    style: { fill: "var(--c-slate-600)", fontSize: 12 },
                                                 }}
                                             />
 
                                             <YAxis
                                                 allowDecimals={false}
-                                                tick={{ fontSize: 12, fill: "#64748B" }}
+                                                tick={{ fontSize: 12, fill: "var(--c-slate-500)" }}
                                                 label={{
                                                     value: text.yAxis,
                                                     angle: -90,
                                                     position: "insideLeft",
-                                                    style: { fill: "#475569", fontSize: 12 },
+                                                    style: { fill: "var(--c-slate-600)", fontSize: 12 },
                                                 }}
                                             />
 

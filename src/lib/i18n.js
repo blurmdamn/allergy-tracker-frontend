@@ -1,3 +1,5 @@
+import { APP_TRANSLATIONS } from "./i18n-app";
+
 const STORAGE_KEY = "app_language";
 
 export const LANGUAGES = {
@@ -1058,6 +1060,20 @@ const translations = {
     },
   },
 };
+
+// тексты новых экранов подмешиваются к общему словарю
+for (const [language, sections] of Object.entries(APP_TRANSLATIONS)) {
+  for (const [section, values] of Object.entries(sections)) {
+    translations[language][section] = { ...translations[language][section], ...values };
+  }
+}
+
+/** Перевод с подстановкой параметров: tf("today.inDays", { n: 3 }) */
+export function tf(key, params = {}, language = getLanguage()) {
+  return t(key, language).replace(/\{(\w+)\}/g, (match, name) =>
+    params[name] === undefined ? match : String(params[name])
+  );
+}
 
 export function t(key, language = getLanguage()) {
   const keys = key.split(".");

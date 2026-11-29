@@ -1,8 +1,9 @@
 import React from "react";
-import { QRCodeSVG } from "qrcode.react";
 import { api, getApiError } from "../lib/api";
 import { Card, CardHeader, CardBody } from "../components/ui/Card";
 import { getLanguage } from "../lib/i18n";
+import { MEDICATION_LABELS } from "../lib/symptomMonitoringContent";
+import NotificationSettingsPanel from "../components/notify/NotificationSettingsPanel";
 
 const TEXT = {
   ru: {
@@ -53,6 +54,7 @@ const TEXT = {
       "Сначала подключите Telegram. После нажатия Start в боте вернитесь сюда и нажмите «Проверить статус».",
     types: {
       daily_checkin: "Дневник симптомов",
+      medication: "Приём лекарства",
       asit_visit: "Визит по АСИТ",
       questionnaire: "Контрольный опрос",
       custom: "Другое",
@@ -65,6 +67,7 @@ const TEXT = {
     },
     defaultMessages: {
       daily_checkin: "Не забудьте заполнить дневник симптомов",
+      medication: "Пора принять лекарство",
       asit_visit:
         "Через неделю должна быть очередная инъекция АСИТ — запланируйте визит к врачу",
       questionnaire: "Пройдите контрольный опрос для оценки состояния",
@@ -134,6 +137,7 @@ const TEXT = {
       "Connect Telegram first. After pressing Start in the bot, return here and click “Check status”.",
     types: {
       daily_checkin: "Symptom diary",
+      medication: "Medication",
       asit_visit: "ASIT visit",
       questionnaire: "Control questionnaire",
       custom: "Custom",
@@ -146,6 +150,7 @@ const TEXT = {
     },
     defaultMessages: {
       daily_checkin: "Do not forget to complete your symptom diary",
+      medication: "Time to take your medication",
       asit_visit:
         "Your next ASIT injection is coming soon — schedule a doctor visit",
       questionnaire: "Complete the control questionnaire to assess your condition",
@@ -215,6 +220,7 @@ const TEXT = {
       "Алдымен Telegram қосыңыз. Ботта Start басқаннан кейін осы бетке оралып, «Күйін тексеру» батырмасын басыңыз.",
     types: {
       daily_checkin: "Симптомдар күнделігі",
+      medication: "Дәрі қабылдау",
       asit_visit: "АСИТ визиті",
       questionnaire: "Бақылау сауалнамасы",
       custom: "Басқа",
@@ -227,6 +233,7 @@ const TEXT = {
     },
     defaultMessages: {
       daily_checkin: "Симптомдар күнделігін толтыруды ұмытпаңыз",
+      medication: "Дәріні қабылдау уақыты келді",
       asit_visit:
         "Келесі АСИТ инъекциясы жақында — дәрігерге визит жоспарлаңыз",
       questionnaire: "Жағдайды бағалау үшін бақылау сауалнамасын өтіңіз",
@@ -251,6 +258,7 @@ const TEXT = {
 
 const REMINDER_TYPES = [
   "daily_checkin",
+  "medication",
   "asit_visit",
   "questionnaire",
   "custom",
@@ -300,20 +308,6 @@ function normalizeList(data) {
   return [];
 }
 
-function TelegramStatusBadge({ linked, text }) {
-  return (
-    <span
-      className={[
-        "inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-semibold",
-        linked
-          ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
-          : "border border-amber-200 bg-amber-50 text-amber-700",
-      ].join(" ")}
-    >
-      {linked ? text.connected : text.notConnected}
-    </span>
-  );
-}
 
 function MonthButton({ active, children, onClick }) {
   return (
@@ -344,7 +338,7 @@ function ActionButton({
 
   const variants = {
     primary:
-      "border border-emerald-300/70 bg-[linear-gradient(135deg,rgba(16,185,129,0.96),rgba(5,150,105,0.86))] text-white shadow-[0_14px_34px_rgba(16,185,129,0.22),inset_0_1px_0_rgba(255,255,255,0.35)] hover:scale-[1.01]",
+      "border border-emerald-300/70 bg-emerald-600 text-white shadow-sm hover:scale-[1.01]",
     secondary:
       "border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50",
     danger: "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100",
@@ -367,7 +361,6 @@ export default function Reminders() {
   const language = getLanguage();
   const text = getText(language);
 
-  const [telegram, setTelegram] = React.useState(null);
   const [reminders, setReminders] = React.useState([]);
 
   const [type, setType] = React.useState("daily_checkin");
@@ -377,15 +370,14 @@ export default function Reminders() {
   );
   const [scheduledAt, setScheduledAt] = React.useState(getDefaultReminderDate);
   const [activeMonths, setActiveMonths] = React.useState([]);
+  const [courses, setCourses] = React.useState([]);
+  const [courseId, setCourseId] = React.useState("");
 
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
-  const [telegramLoading, setTelegramLoading] = React.useState(false);
   const [error, setError] = React.useState("");
   const [success, setSuccess] = React.useState("");
 
-  const isTelegramLinked = Boolean(telegram?.is_linked);
-  const botUrl = telegram?.bot_url;
 
   React.useEffect(() => {
     loadPage();
@@ -395,6 +387,10 @@ export default function Reminders() {
     setMessage(text.defaultMessages[type] || text.defaultMessages.custom);
 
     if (type === "daily_checkin") {
+      setRepeatType("daily");
+    }
+
+    if (type === "medication") {
       setRepeatType("daily");
     }
 
@@ -411,75 +407,25 @@ export default function Reminders() {
     }
   }, [type, language]);
 
-  React.useEffect(() => {
-    if (isTelegramLinked) return;
-
-    const timer = window.setInterval(() => {
-      loadTelegramStatus({ silent: true });
-    }, 8000);
-
-    return () => window.clearInterval(timer);
-  }, [isTelegramLinked]);
-
   async function loadPage() {
     try {
       setLoading(true);
       setError("");
 
-      await Promise.all([loadTelegramStatus({ silent: true }), loadReminders()]);
+      await Promise.all([loadReminders(), loadCourses()]);
     } finally {
       setLoading(false);
     }
   }
 
-  async function loadTelegramStatus({ silent = false } = {}) {
+  async function loadCourses() {
     try {
-      if (!silent) {
-        setTelegramLoading(true);
-        setError("");
-        setSuccess("");
-      }
-
-      const response = await api.get("/me/telegram/link");
-      setTelegram(response.data);
-    } catch (err) {
-      if (!silent) {
-        setError(getApiError(err, text.telegramError));
-      }
-    } finally {
-      if (!silent) {
-        setTelegramLoading(false);
-      }
-    }
-  }
-
-  async function refreshTelegramLink() {
-    try {
-      setTelegramLoading(true);
-      setError("");
-      setSuccess("");
-
-      const response = await api.post("/me/telegram/refresh-link");
-      setTelegram(response.data);
-    } catch (err) {
-      setError(getApiError(err, text.telegramError));
-    } finally {
-      setTelegramLoading(false);
-    }
-  }
-
-  async function unlinkTelegram() {
-    try {
-      setTelegramLoading(true);
-      setError("");
-      setSuccess("");
-
-      await api.delete("/me/telegram/unlink");
-      await loadTelegramStatus({ silent: true });
-    } catch (err) {
-      setError(getApiError(err, text.telegramError));
-    } finally {
-      setTelegramLoading(false);
+      const response = await api.get("/me/medications");
+      const active = (response.data || []).filter((course) => course.is_active);
+      setCourses(active);
+      setCourseId((current) => current || active[0]?.id || "");
+    } catch {
+      setCourses([]);
     }
   }
 
@@ -516,6 +462,7 @@ export default function Reminders() {
         message,
         scheduled_at: scheduledAt,
         active_months: activeMonths.length > 0 ? activeMonths : null,
+        patient_medication_id: type === "medication" ? Number(courseId) || null : null,
       });
 
       setScheduledAt(getDefaultReminderDate());
@@ -576,12 +523,8 @@ export default function Reminders() {
 
   return (
     <div className="space-y-6">
-      <div className="overflow-hidden rounded-3xl border border-emerald-100 bg-linear-to-br from-emerald-50 via-white to-slate-50 p-6 shadow-sm sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-wide text-emerald-600">
-          Allergy Tracker
-        </p>
-
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+      <div className="overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white p-6 shadow-sm sm:p-8">
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
           {text.title}
         </h1>
 
@@ -610,108 +553,7 @@ export default function Reminders() {
         </Card>
       ) : (
         <>
-          <Card>
-            <CardHeader>
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                <div>
-                  <h2 className="text-xl font-semibold text-slate-900">
-                    {text.telegramTitle}
-                  </h2>
-
-                  <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500">
-                    {text.telegramDescription}
-                  </p>
-                </div>
-
-                <TelegramStatusBadge linked={isTelegramLinked} text={text} />
-              </div>
-            </CardHeader>
-
-            <CardBody>
-              <div className="grid gap-6 lg:grid-cols-[320px_1fr] lg:items-start">
-                <div className="rounded-[28px] border border-white/70 bg-[linear-gradient(135deg,rgba(255,255,255,0.78),rgba(240,253,250,0.56))] p-5 shadow-[0_16px_42px_rgba(15,23,42,0.07)] backdrop-blur-xl">
-                  {botUrl ? (
-                    <div className="space-y-4">
-                      <div className="rounded-3xl bg-white p-4 shadow-sm">
-                        <QRCodeSVG
-                          value={botUrl}
-                          size={240}
-                          level="M"
-                          includeMargin
-                        />
-                      </div>
-
-                      <div className="text-center text-sm font-medium text-slate-700">
-                        {text.scanQr}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="rounded-2xl border border-amber-100 bg-amber-50 p-4 text-sm leading-6 text-amber-700">
-                      {text.noBotUrl}
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-4">
-                  <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <div className="text-sm text-slate-500">
-                      {isTelegramLinked
-                        ? text.botConnectedHint
-                        : text.botNotConnectedHint}
-                    </div>
-
-                    {telegram?.username && (
-                      <div className="mt-3 text-sm text-slate-600">
-                        <span className="font-semibold text-slate-900">
-                          {text.username}:
-                        </span>{" "}
-                        @{telegram.username}
-                      </div>
-                    )}
-
-                    {botUrl && (
-                      <a
-                        href={botUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-5 inline-flex w-full items-center justify-center rounded-[22px] border border-emerald-300/70 bg-[linear-gradient(135deg,rgba(16,185,129,0.96),rgba(5,150,105,0.86))] px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_34px_rgba(16,185,129,0.22),inset_0_1px_0_rgba(255,255,255,0.35)] transition hover:scale-[1.01] sm:w-auto"
-                      >
-                        {text.openTelegram}
-                      </a>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap gap-3">
-                    <ActionButton
-                      onClick={() => loadTelegramStatus()}
-                      disabled={telegramLoading}
-                      variant="secondary"
-                    >
-                      {text.checkStatus}
-                    </ActionButton>
-
-                    <ActionButton
-                      onClick={refreshTelegramLink}
-                      disabled={telegramLoading}
-                      variant="soft"
-                    >
-                      {text.refreshQr}
-                    </ActionButton>
-
-                    {isTelegramLinked && (
-                      <ActionButton
-                        onClick={unlinkTelegram}
-                        disabled={telegramLoading}
-                        variant="danger"
-                      >
-                        {text.unlink}
-                      </ActionButton>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </CardBody>
-          </Card>
+          <NotificationSettingsPanel />
 
           <Card>
             <CardHeader>
@@ -739,6 +581,24 @@ export default function Reminders() {
                         </option>
                       ))}
                     </select>
+
+                    {type === "medication" && (
+                      <select
+                        value={courseId}
+                        onChange={(event) => setCourseId(event.target.value)}
+                        aria-label={getReminderTypeLabel("medication")}
+                        required
+                        className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-600/15"
+                      >
+                        {courses.length === 0 && <option value="">—</option>}
+                        {courses.map((course) => (
+                          <option key={course.id} value={course.id}>
+                            {MEDICATION_LABELS[course.medication_code]?.[language] || course.medication_code}
+                            {course.dose_text ? ` · ${course.dose_text}` : ""}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
 
                   <div>

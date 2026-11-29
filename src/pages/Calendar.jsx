@@ -536,14 +536,10 @@ export default function Calendar() {
 
   return (
     <div className="space-y-6">
-      <div className="overflow-hidden rounded-3xl border border-emerald-100 bg-linear-to-br from-emerald-50 via-white to-slate-50 p-6 shadow-sm sm:p-8">
+      <div className="overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-emerald-600">
-              Allergy Tracker
-            </p>
-
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
               {text.title}
             </h1>
 
