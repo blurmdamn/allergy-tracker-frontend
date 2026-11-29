@@ -3,6 +3,7 @@ import LanguageSwitcher from "../layout/LanguageSwitcher";
 import ThemeToggle from "../layout/ThemeToggle";
 import Icon from "../icons";
 import { getLanguage, t } from "../../lib/i18n";
+import LegalLinks from "../LegalLinks";
 
 const FEATURES = [
   { icon: "diary", key: "nav.checkup" },
@@ -62,6 +63,8 @@ export default function AuthShell({ title, subtitle, children }) {
           {subtitle && <p className="mt-2 text-slate-500">{subtitle}</p>}
           <div className="mt-8">{children}</div>
         </div>
+
+        <LegalLinks className="pb-2" />
       </main>
     </div>
   );

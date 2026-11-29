@@ -23,6 +23,7 @@ const Calendar = lazy(() => import("./pages/Calendar.jsx"));
 const Statistics = lazy(() => import("./pages/Statistics.jsx"));
 const Reminders = lazy(() => import("./pages/Reminders.jsx"));
 const Settings = lazy(() => import("./pages/Settings.jsx"));
+const Legal = lazy(() => import("./pages/Legal.jsx"));
 
 const pageFallback = <div className="min-h-[50vh]" aria-busy="true" />;
 
@@ -36,6 +37,10 @@ export default function App() {
           <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+
+          {/* Публичные документы (нужны Google для входа через Google) */}
+          <Route path="/privacy" element={<Legal type="privacy" />} />
+          <Route path="/terms" element={<Legal type="terms" />} />
 
           {/* Полноэкранные шаги без меню */}
           <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
