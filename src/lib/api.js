@@ -1,59 +1,109 @@
 import axios from "axios";
+import { getLanguage, t } from "./i18n";
 
-const API_BASE_URL =
+export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api/v1";
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
 });
 
+const ACCESS_KEY = "access_token";
+const REFRESH_KEY = "refresh_token";
+
 function clearAuthData() {
-  localStorage.removeItem("access_token");
+  localStorage.removeItem(ACCESS_KEY);
+  localStorage.removeItem(REFRESH_KEY);
   localStorage.removeItem("token");
   localStorage.removeItem("role");
 }
 
+const PUBLIC_PATHS = ["/login", "/register", "/forgot-password", "/reset-password"];
+
 function isAuthPage() {
-  return (
-    window.location.pathname === "/login" ||
-    window.location.pathname === "/register"
-  );
+  return PUBLIC_PATHS.includes(window.location.pathname);
+}
+
+function redirectToLogin() {
+  clearAuthData();
+  if (isAuthPage()) return;
+  const currentPath = window.location.pathname + window.location.search;
+  window.location.href = `/login?expired=1&next=${encodeURIComponent(currentPath)}`;
 }
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("access_token");
+  const token = localStorage.getItem(ACCESS_KEY);
 
-  if (token) {
+  if (token && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
   return config;
 });
 
+/*
+ * Access-токен живёт 30 минут. Когда он истёк, один раз обновляем его
+ * refresh-токеном и повторяем запрос; параллельные запросы ждут то же обновление.
+ */
+let refreshPromise = null;
+
+async function refreshAccessToken() {
+  const refreshToken = localStorage.getItem(REFRESH_KEY);
+  if (!refreshToken) throw new Error("No refresh token");
+
+  const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
+    refresh_token: refreshToken,
+  });
+
+  localStorage.setItem(ACCESS_KEY, response.data.access_token);
+  localStorage.setItem(REFRESH_KEY, response.data.refresh_token);
+  return response.data.access_token;
+}
+
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     const status = error?.response?.status;
+    const original = error?.config;
+    const url = original?.url || "";
 
-    if ((status === 401 || status === 403) && !isAuthPage()) {
-      clearAuthData();
+    const isAuthCall = url.startsWith("/auth/login") || url.startsWith("/auth/refresh");
 
-      const currentPath = window.location.pathname + window.location.search;
+    if (status === 401 && original && !original._retried && !isAuthCall) {
+      original._retried = true;
 
-      window.location.href = `/login?expired=1&next=${encodeURIComponent(
-        currentPath
-      )}`;
+      try {
+        refreshPromise = refreshPromise || refreshAccessToken();
+        const token = await refreshPromise;
+        original.headers.Authorization = `Bearer ${token}`;
+        return api(original);
+      } catch {
+        redirectToLogin();
+      } finally {
+        refreshPromise = null;
+      }
+    } else if (status === 401 && !isAuthCall) {
+      redirectToLogin();
     }
 
     return Promise.reject(error);
   }
 );
 
-export function getApiError(error, fallback = "Ошибка запроса") {
+export function getApiError(error, fallback) {
+  const language = getLanguage();
   const status = error?.response?.status;
 
-  if (status === 401 || status === 403) {
-    return "Сессия истекла. Пожалуйста, войдите снова.";
+  if (status === 401) {
+    return t("errors.sessionExpired", language);
+  }
+
+  if (status === 429) {
+    return t("errors.tooManyAttempts", language);
+  }
+
+  if (!error?.response && error?.message) {
+    return t("errors.network", language);
   }
 
   const detail = error?.response?.data?.detail;
@@ -68,13 +118,5 @@ export function getApiError(error, fallback = "Ошибка запроса") {
       .join(", ");
   }
 
-  if (detail) {
-    return JSON.stringify(detail);
-  }
-
-  if (error?.message) {
-    return error.message;
-  }
-
-  return fallback;
+  return fallback || t("common.error", language);
 }

@@ -1,60 +1,43 @@
-import Button from "../ui/Button";
+import { Link } from "react-router-dom";
+import Icon from "../icons";
+import Logo from "./Logo";
 import LanguageSwitcher from "./LanguageSwitcher";
+import ThemeToggle from "./ThemeToggle";
+import { logout } from "../../lib/auth";
 import { getLanguage, t } from "../../lib/i18n";
 
-export default function Header({
-  title = "Allergy Tracker",
-  subtitle = "Панель пациента",
-  onLogout,
-  onMenuClick,
-}) {
+export default function Header() {
   const language = getLanguage();
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50/95 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-3 py-3 sm:px-4 lg:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <button
-            type="button"
-            onClick={onMenuClick}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden"
-            aria-label={t("layout.openMenu", language)}
-          >
-            <span className="text-lg leading-none">☰</span>
-          </button>
+    <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-slate-50/85 backdrop-blur-lg">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 lg:h-18 lg:px-6">
+        <Link to="/" className="flex min-w-0 items-center gap-3 rounded-2xl">
+          <Logo className="h-10 w-10 shrink-0" />
+          <span className="truncate text-lg font-extrabold tracking-tight text-slate-900">Allergy Tracker</span>
+        </Link>
 
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-emerald-100 bg-emerald-50 shadow-sm">
-            <span className="text-sm font-bold text-emerald-700">AT</span>
-          </div>
-
-          <div className="min-w-0 leading-tight">
-            <div className="truncate text-base font-bold text-slate-900 sm:text-lg">
-              {title}
-            </div>
-
-            <div className="truncate text-xs font-medium text-slate-500 sm:text-sm">
-              {subtitle}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="hidden sm:block">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <div className="hidden lg:block">
             <LanguageSwitcher />
           </div>
-
-          <Button
-            variant="ghost"
-            onClick={onLogout}
-            className="h-10 rounded-xl px-3 text-sm sm:px-4"
+          <ThemeToggle />
+          <Link
+            to="/settings"
+            className="grid h-11 w-11 place-items-center rounded-2xl text-slate-700 transition hover:bg-slate-100 lg:hidden"
+            aria-label={t("nav.settings", language)}
           >
-            {t("layout.logout", language)}
-          </Button>
+            <Icon name="settings" className="h-5 w-5" />
+          </Link>
+          <button
+            type="button"
+            onClick={logout}
+            className="hidden min-h-11 items-center gap-2 rounded-2xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 lg:inline-flex"
+          >
+            <Icon name="logout" className="h-5 w-5" />
+            {t("nav.logout", language)}
+          </button>
         </div>
-      </div>
-
-      <div className="border-t border-slate-100 bg-white px-3 py-2 sm:hidden">
-        <LanguageSwitcher />
       </div>
     </header>
   );

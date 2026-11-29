@@ -2,6 +2,7 @@ import React from "react";
 import { api, getApiError } from "../lib/api";
 import { Card, CardHeader, CardBody } from "../components/ui/Card";
 import { getLanguage, t } from "../lib/i18n";
+import MedicationReminders from "../components/meds/MedicationReminders";
 
 const FORM_ORDER = [
   {
@@ -535,6 +536,7 @@ export default function Medications() {
           )}
         </CardBody>
       </Card>
+      <MedicationReminders courses={patientMedications} onChanged={loadPageData} />
     </div>
   );
 }

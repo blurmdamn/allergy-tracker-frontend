@@ -1,137 +1,270 @@
-/* :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
-} */
-
 @import "tailwindcss";
 
-:root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  background: #f7f8fb;
-  color: #1f2937;
+/*
+ * Темы.
+ * Страницы используют обычные классы Tailwind (slate-*, emerald-*, white),
+ * а здесь эти цвета переопределены через переменные:
+ *   slate   — шкала фона и текста (крем в светлой теме, тёмно-синий в тёмной),
+ *   emerald — главный акцент (синий в светлой, лайм в тёмной),
+ *   white   — цвет карточек.
+ * Тема выбирается атрибутом data-theme на <html> (см. src/lib/theme.js).
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-white: var(--c-surface);
+
+  --color-slate-50: var(--c-slate-50);
+  --color-slate-100: var(--c-slate-100);
+  --color-slate-200: var(--c-slate-200);
+  --color-slate-300: var(--c-slate-300);
+  --color-slate-400: var(--c-slate-400);
+  --color-slate-500: var(--c-slate-500);
+  --color-slate-600: var(--c-slate-600);
+  --color-slate-700: var(--c-slate-700);
+  --color-slate-800: var(--c-slate-800);
+  --color-slate-900: var(--c-slate-900);
+  --color-slate-950: var(--c-slate-950);
+
+  --color-emerald-50: var(--c-acc-50);
+  --color-emerald-100: var(--c-acc-100);
+  --color-emerald-200: var(--c-acc-200);
+  --color-emerald-300: var(--c-acc-300);
+  --color-emerald-400: var(--c-acc-400);
+  --color-emerald-500: var(--c-acc-500);
+  --color-emerald-600: var(--c-acc-600);
+  --color-emerald-700: var(--c-acc-700);
+  --color-emerald-800: var(--c-acc-800);
+  --color-emerald-900: var(--c-acc-900);
+
+  --color-red-50: var(--c-red-50);
+  --color-red-100: var(--c-red-100);
+  --color-red-200: var(--c-red-200);
+  --color-red-700: var(--c-red-700);
+  --color-red-800: var(--c-red-800);
+  --color-amber-50: var(--c-amber-50);
+  --color-amber-100: var(--c-amber-100);
+  --color-amber-200: var(--c-amber-200);
+  --color-amber-700: var(--c-amber-700);
+  --color-amber-800: var(--c-amber-800);
+  --color-orange-50: var(--c-orange-50);
+  --color-orange-100: var(--c-orange-100);
+  --color-orange-200: var(--c-orange-200);
+  --color-orange-700: var(--c-orange-700);
+  --color-orange-800: var(--c-orange-800);
+  --color-violet-50: var(--c-violet-50);
+  --color-violet-100: var(--c-violet-100);
+  --color-violet-800: var(--c-violet-800);
+  --color-blue-50: var(--c-blue-50);
+  --color-blue-700: var(--c-blue-700);
+
+  /* Смысловые цвета для новых экранов */
+  --color-page: var(--c-slate-50);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-ink: var(--c-slate-900);
+  --color-muted: var(--c-slate-500);
+  --color-line: var(--c-slate-200);
+  --color-accent: var(--c-acc-600);
+  --color-accent-soft: var(--c-acc-50);
+  --color-on-accent: var(--c-on-accent);
+  --color-accent-ink: var(--c-acc-700);
+  --color-second: var(--c-second);
+  --color-second-soft: var(--c-second-soft);
+  --color-on-second: var(--c-on-second);
+  --color-sev-none: var(--c-sev-none);
+  --color-sev-mild: var(--c-sev-mild);
+  --color-sev-moderate: var(--c-sev-moderate);
+  --color-sev-high: var(--c-sev-high);
+  --color-sev-severe: var(--c-sev-severe);
+
+  --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade: fade 0.25s ease-out both;
+  --animate-pop: pop 0.25s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop {
+    from { transform: scale(0.94); }
+    to { transform: scale(1); }
+  }
 }
 
-* {
-  box-sizing: border-box;
+/* ---------- Светлая тема (вариант C: тёплый и смелый) ---------- */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --c-surface: #ffffff;
+  --c-surface-2: #fbf3e6;
+  --c-on-accent: #ffffff;
+
+  --c-slate-50: #fff7ec;
+  --c-slate-100: #f6ecdd;
+  --c-slate-200: #eadcc6;
+  --c-slate-300: #d9c8ae;
+  --c-slate-400: #a39886;
+  --c-slate-500: #6b6475;
+  --c-slate-600: #575166;
+  --c-slate-700: #3e3a4d;
+  --c-slate-800: #2b2839;
+  --c-slate-900: #1d1b2e;
+  --c-slate-950: #121120;
+
+  --c-acc-50: #eef1fd;
+  --c-acc-100: #dce3fb;
+  --c-acc-200: #b9c6f6;
+  --c-acc-300: #8fa3ee;
+  --c-acc-400: #5f79e0;
+  --c-acc-500: #3b5bd4;
+  --c-acc-600: #2747c8;
+  --c-acc-700: #1f3aa6;
+  --c-acc-800: #182e82;
+  --c-acc-900: #12235f;
+
+  --c-second: #e5603b;
+  --c-second-soft: #fce3d8;
+  --c-on-second: #ffffff;
+
+  --c-sev-none: #4cb38a;
+  --c-sev-mild: #9fd36b;
+  --c-sev-moderate: #f0a43a;
+  --c-sev-high: #e5603b;
+  --c-sev-severe: #c2334d;
+
+  --c-red-50: #fef2f2;
+  --c-red-100: #fee2e2;
+  --c-red-200: #fecaca;
+  --c-red-700: #b91c1c;
+  --c-red-800: #991b1b;
+  --c-amber-50: #fffbeb;
+  --c-amber-100: #fef3c7;
+  --c-amber-200: #fde68a;
+  --c-amber-700: #b45309;
+  --c-amber-800: #92400e;
+  --c-orange-50: #fff7ed;
+  --c-orange-100: #ffedd5;
+  --c-orange-200: #fed7aa;
+  --c-orange-700: #c2410c;
+  --c-orange-800: #9a3412;
+  --c-violet-50: #f5f3ff;
+  --c-violet-100: #ede9fe;
+  --c-violet-800: #5b21b6;
+  --c-blue-50: #eff6ff;
+  --c-blue-700: #1d4ed8;
 }
 
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  background: #f7f8fb;
+/* ---------- Тёмная тема (вариант B: тёмное приложение) ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --c-surface: #161c2b;
+  --c-surface-2: #1e2538;
+  --c-on-accent: #0b0f1a;
+
+  --c-slate-50: #0b0f1a;
+  --c-slate-100: #1b2235;
+  --c-slate-200: #283049;
+  --c-slate-300: #3a4462;
+  --c-slate-400: #6b7795;
+  --c-slate-500: #9aa6bc;
+  --c-slate-600: #b4bdcf;
+  --c-slate-700: #cdd4e1;
+  --c-slate-800: #e2e7ef;
+  --c-slate-900: #f2f5fa;
+  --c-slate-950: #ffffff;
+
+  --c-acc-50: #1f2a12;
+  --c-acc-100: #2a3a15;
+  --c-acc-200: #3c531a;
+  --c-acc-300: #5e7f22;
+  --c-acc-400: #93c63a;
+  --c-acc-500: #b5e64a;
+  --c-acc-600: #c8f25a;
+  --c-acc-700: #d6f77f;
+  --c-acc-800: #e3fa9f;
+  --c-acc-900: #eefcc4;
+
+  --c-second: #8ea2ff;
+  --c-second-soft: #222b4a;
+  --c-on-second: #0b0f1a;
+
+  --c-sev-none: #4fbf8f;
+  --c-sev-mild: #b5e64a;
+  --c-sev-moderate: #f4b740;
+  --c-sev-high: #ff8a5c;
+  --c-sev-severe: #ff5d7a;
+
+  --c-red-50: #2a1418;
+  --c-red-100: #3a1a20;
+  --c-red-200: #5a2530;
+  --c-red-700: #ff9da8;
+  --c-red-800: #ffc2c9;
+  --c-amber-50: #2a2010;
+  --c-amber-100: #3a2b12;
+  --c-amber-200: #5a4318;
+  --c-amber-700: #ffd27a;
+  --c-amber-800: #ffe1a3;
+  --c-orange-50: #2b1a10;
+  --c-orange-100: #3c2414;
+  --c-orange-200: #5c351c;
+  --c-orange-700: #ffb38a;
+  --c-orange-800: #ffcdb0;
+  --c-violet-50: #1e1830;
+  --c-violet-100: #2a2045;
+  --c-violet-800: #d9ccff;
+  --c-blue-50: #121b33;
+  --c-blue-700: #9db6ff;
 }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
+/* Базовые стили — в слое base, чтобы классы Tailwind всегда имели приоритет */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background: var(--c-slate-50);
+    color: var(--c-slate-900);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.2s ease;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-acc-600);
+    outline-offset: 2px;
+  }
+}
+
+/* нижнее меню не должно перекрывать «полоску» iPhone */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

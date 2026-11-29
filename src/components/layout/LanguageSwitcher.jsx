@@ -1,14 +1,18 @@
-import React from "react";
 import { getLanguage, LANGUAGES, setLanguage } from "../../lib/i18n";
+import { api } from "../../lib/api";
+import { isAuthenticated } from "../../lib/auth";
 
-export default function LanguageSwitcher() {
-  const [language, setCurrentLanguage] = React.useState(getLanguage());
+export default function LanguageSwitcher({ className = "" }) {
+  const language = getLanguage();
 
-  function handleChange(event) {
+  async function handleChange(event) {
     const nextLanguage = event.target.value;
-
     setLanguage(nextLanguage);
-    setCurrentLanguage(nextLanguage);
+
+    // язык бота и уведомлений — тот же, что у сайта
+    if (isAuthenticated()) {
+      await api.put("/me/notification-settings", { language: nextLanguage }).catch(() => {});
+    }
 
     window.location.reload();
   }
@@ -17,7 +21,8 @@ export default function LanguageSwitcher() {
     <select
       value={language}
       onChange={handleChange}
-      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition hover:bg-slate-50 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-600/15 sm:w-auto"
+      aria-label="Language"
+      className={`h-11 rounded-2xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 outline-none transition hover:bg-slate-100 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-600/15 ${className}`}
     >
       {Object.values(LANGUAGES).map((item) => (
         <option key={item.code} value={item.code}>
