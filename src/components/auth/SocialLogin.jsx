@@ -30,6 +30,10 @@ function loadScriptOnce(src) {
   });
 }
 
+// Google разрешает вызвать initialize() один раз на страницу; колбэк меняем через переменную
+let googleInitializedFor = null;
+let googleCallback = null;
+
 // Telegram пускает вход только с домена, указанного боту в @BotFather,
 // поэтому на localhost кнопку не показываем — она всё равно не сработает.
 const isLocalhost = () => ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
@@ -95,10 +99,14 @@ export default function SocialLogin() {
     loadScriptOnce(`${GOOGLE_SCRIPT}?hl=${language}`)
       .then(() => {
         if (cancelled) return;
-        window.google.accounts.id.initialize({
-          client_id: clientId,
-          callback: (response) => complete(() => googleLoginRequest(response.credential)),
-        });
+        googleCallback = (response) => complete(() => googleLoginRequest(response.credential));
+        if (googleInitializedFor !== clientId) {
+          window.google.accounts.id.initialize({
+            client_id: clientId,
+            callback: (response) => googleCallback?.(response),
+          });
+          googleInitializedFor = clientId;
+        }
         container.innerHTML = "";
         window.google.accounts.id.renderButton(container, {
           theme: theme === "dark" ? "filled_black" : "outline",
